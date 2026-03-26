@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Groq AI Assistant | Professional Chat Service</title>
+<style>
+  /* RESET & BASE — clean, professional, no gradients */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #eef2f5;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* main container — solid card, refined shadow, no gradients */
+  .service-container {
+    max-width: 880px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* header / service identity — professional & clean */
+  .service-header {
+    margin-bottom: 1.5rem;
+    text-align: left;
+    border-left: 4px solid #1e4a6b;
+    padding-left: 1.2rem;
+  }
+  .service-header h1 {
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: #1a2c3e;
+    margin-bottom: 0.25rem;
+  }
+  .service-header .badge {
+    display: inline-block;
+    background: #e9edf2;
+    padding: 0.2rem 0.75rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #2c5a7a;
+    margin-top: 0.5rem;
+    border: 1px solid #dce3e9;
+  }
+  .service-desc {
+    font-size: 0.9rem;
+    color: #4a627a;
+    margin-top: 0.4rem;
+  }
+
+  /* chat panel — solid white, crisp border, subtle elevation */
+  .chat-panel {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+
+  /* messages area — clean scroll, proper spacing */
+  .messages-area {
+    height: 460px;
+    overflow-y: auto;
+    padding: 1.5rem 1.5rem 0.5rem 1.5rem;
+    background: #ffffff;
+    scroll-behavior: smooth;
+  }
+  
+  /* custom scrollbar — discreet */
+  .messages-area::-webkit-scrollbar {
+    width: 5px;
+  }
+  .messages-area::-webkit-scrollbar-track {
+    background: #f0f2f5;
+    border-radius: 10px;
+  }
+  .messages-area::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+  }
+
+  /* message bubbles — clean, distinct, no gradients */
+  .message {
+    display: flex;
+    margin-bottom: 1.25rem;
+    animation: fadeSlideUp 0.2s ease-out;
+  }
+  
+  @keyframes fadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* message wrapper */
+  .message-bubble {
+    max-width: 85%;
+    padding: 0.85rem 1.1rem;
+    border-radius: 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  }
+
+  /* user message styling — right aligned, solid neutral tone */
+  .message.user {
+    justify-content: flex-end;
+  }
+  .message.user .message-bubble {
+    background: #1e4a6b;
+    color: white;
+    border-bottom-right-radius: 0.35rem;
+    border: none;
+  }
+
+  /* assistant message styling — light grey, elegant */
+  .message.assistant {
+    justify-content: flex-start;
+  }
+  .message.assistant .message-bubble {
+    background: #f1f4f8;
+    color: #1e2f3f;
+    border-bottom-left-radius: 0.35rem;
+    border: 1px solid #e9edf2;
+  }
+
+  /* metadata timestamp (optional minimal style) */
+  .message-meta {
+    font-size: 0.65rem;
+    margin-top: 0.25rem;
+    opacity: 0.6;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .message.user .message-meta {
+    justify-content: flex-end;
+    color: #bfd9f0;
+  }
+  .message.assistant .message-meta {
+    color: #6c7e97;
+    padding-left: 0.2rem;
+  }
+
+  /* form area — solid borders, clean interaction */
+  .input-area {
+    border-top: 1px solid #eef2f8;
+    padding: 1.2rem 1.5rem 1.5rem 1.5rem;
+    background: #ffffff;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .input-wrapper {
+    flex: 1;
+    position: relative;
+  }
+
+  #userInput {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    border: 1px solid #cfdfed;
+    border-radius: 1.75rem;
+    background: #ffffff;
+    transition: all 0.2s;
+    resize: none;
+    outline: none;
+    color: #1a2c3e;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  }
+
+  #userInput:focus {
+    border-color: #1e4a6b;
+    box-shadow: 0 0 0 3px rgba(30, 74, 107, 0.1);
+  }
+
+  #userInput::placeholder {
+    color: #9aafc5;
+    font-weight: 400;
+  }
+
+  /* solid button — no gradients, clean state */
+  #sendBtn {
+    background: #1e4a6b;
+    border: none;
+    padding: 0 1.65rem;
+    height: 50px;
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+    border: 1px solid #154257;
+  }
+
+  #sendBtn:hover {
+    background: #123e5a;
+    transform: translateY(-1px);
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  #sendBtn:active {
+    transform: translateY(1px);
+  }
+
+  /* loading indicator — subtle, professional */
+  .loading-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.65rem 1.2rem;
+    background: #f8fafc;
+    border-radius: 2rem;
+    width: fit-content;
+    border: 1px solid #eef2f8;
+    margin-bottom: 1rem;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    background-color: #7f8fa4;
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 1.3s infinite ease-in-out;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse {
+    0%, 60%, 100% { opacity: 0.3; transform: scale(0.9);}
+    30% { opacity: 1; transform: scale(1.1);}
+  }
+  .loading-text {
+    font-size: 0.8rem;
+    color: #4b6b89;
+    font-weight: 450;
+  }
+
+  /* error styling */
+  .error-bubble {
+    background: #fff2f0 !important;
+    color: #b13e3e !important;
+    border-left: 3px solid #c23d3d;
+  }
+
+  /* empty state / welcome */
+  .welcome-message {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #5f7d9c;
+  }
+
+  /* footer / trust note */
+  .service-footer {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.7rem;
+    color: #7f8fa8;
+    border-top: none;
+    padding-top: 0.8rem;
+  }
+
+  /* responsiveness */
+  @media (max-width: 580px) {
+    body {
+      padding: 1rem;
+    }
+    .messages-area {
+      height: 400px;
+      padding: 1rem;
+    }
+    .message-bubble {
+      max-width: 92%;
+    }
+    .input-area {
+      padding: 1rem;
+    }
+    #sendBtn {
+      padding: 0 1.2rem;
+    }
+    .service-header h1 {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="service-container">
+  <!-- Professional header: service identity, no chatbot images, just clean info -->
+  
+
+  <div class="chat-panel">
+    <div class="messages-area" id="messagesArea">
+      <!-- welcome system message (static but not intrusive) -->
+      <div class="message assistant">
+        <div class="message-bubble">
+          Welcome. I'm your Groq AI assistant — how can I support you today?<br/>
+          
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <form id="inputForm">
+        <div class="input-group">
+          <div class="input-wrapper">
+            <input type="text" id="userInput" placeholder="Ask me anything... e.g., explain a concept, draft content, coding help" autocomplete="off" />
+          </div>
+          <button type="submit" id="sendBtn">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+</div>
+
+<script>
+  // ---------- CONFIGURATION ----------
+  // (API key and endpoint kept same as original to preserve functionality)
+  const apiKey = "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"; 
+  const endpoint = "https://api.groq.com/openai/v1/chat/completions";
+
+  // DOM elements
+  const form = document.getElementById('inputForm');
+  const input = document.getElementById('userInput');
+  const messagesContainer = document.getElementById('messagesArea');
+
+  // helper: scroll to bottom smoothly
+  function scrollToBottom() {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  // Helper: add a message (type = 'user' or 'assistant')
+  // preserves full original functionality but improves visual consistency & structure
+  function addMessage(text, type, isError = false) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type}`;
+    
+    const bubbleDiv = document.createElement('div');
+    bubbleDiv.className = 'message-bubble';
+    if (isError) bubbleDiv.classList.add('error-bubble');
+    
+    // set content
+    bubbleDiv.textContent = text;
+    
+    // optional timestamp meta for cleaner look
+    const metaSpan = document.createElement('div');
+    metaSpan.className = 'message-meta';
+    const now = new Date();
+    const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (type === 'user') {
+      metaSpan.textContent = `you · ${timeString}`;
+    } else {
+      metaSpan.textContent = `Groq AI · ${timeString}`;
+    }
+    
+    bubbleDiv.appendChild(metaSpan);
+    messageDiv.appendChild(bubbleDiv);
+    messagesContainer.appendChild(messageDiv);
+    scrollToBottom();
+    return messageDiv;
+  }
+
+  // show temporary loading message (with dots, no image)
+  let loadingElement = null;
+  function showLoading() {
+    removeLoading(); // avoid duplicates
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'message assistant';
+    loadingDiv.id = 'ai-loading-message';
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    bubble.style.background = '#f8fafc';
+    bubble.style.border = '1px solid #eef2f8';
+    const loadingContent = document.createElement('div');
+    loadingContent.className = 'loading-indicator';
+    loadingContent.innerHTML = `
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="loading-text">Processing</span>
+    `;
+    bubble.appendChild(loadingContent);
+    loadingDiv.appendChild(bubble);
+    messagesContainer.appendChild(loadingDiv);
+    scrollToBottom();
+    loadingElement = loadingDiv;
+  }
+  
+  function removeLoading() {
+    if (loadingElement && loadingElement.parentNode) {
+      loadingElement.remove();
+      loadingElement = null;
+    }
+    // fallback: remove by id
+    const existing = document.getElementById('ai-loading-message');
+    if (existing) existing.remove();
+  }
+  
+  // main API call — fully preserves original logic and functionality
+  // but enhanced error handling and keeps UI robust
+  async function sendToGroq(userMessage) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          messages: [
+            { role: "system", content: "You are a helpful, professional assistant. Provide clear, concise, and accurate responses." },
+            { role: "user", content: userMessage }
+          ]
+        })
+      });
+      
+      // handle HTTP errors
+      if (!response.ok) {
+        let errorDetail = `API error (${response.status})`;
+        try {
+          const errData = await response.json();
+          errorDetail = errData.error?.message || errorDetail;
+        } catch(e) { /* ignore */ }
+        throw new Error(errorDetail);
+      }
+      
+      const data = await response.json();
+      const aiContent = data.choices?.[0]?.message?.content;
+      if (!aiContent) throw new Error("Empty response from AI.");
+      return aiContent;
+    } catch (err) {
+      console.error("Groq API error:", err);
+      throw err;
+    }
+  }
+  
+  // Form submission handler — fully preserves original functionality flow
+  // but adds robust loading states and professional error display.
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const rawMessage = input.value.trim();
+    if (!rawMessage) return;
+    
+    // 1. add user message to chat
+    addMessage(rawMessage, 'user');
+    input.value = '';
+    input.focus();
+    
+    // 2. show loading indicator
+    showLoading();
+    
+    try {
+      // 3. call groq api
+      const aiReply = await sendToGroq(rawMessage);
+      // 4. remove loading, add assistant reply
+      removeLoading();
+      addMessage(aiReply, 'assistant');
+    } catch (error) {
+      // 5. error handling: display professional error message without breaking UI
+      removeLoading();
+      let errorMsg = "Unable to connect. Please verify your network or API key.";
+      if (error.message && error.message.toLowerCase().includes('api')) {
+        errorMsg = `Service error: ${error.message}`;
+      } else if (error.message) {
+        errorMsg = `Request failed: ${error.message}`;
+      }
+      addMessage(errorMsg, 'assistant', true);
+      // optional: small console log for debug
+      console.warn("Groq AI error detail:", error);
+    }
+  });
+  
+  // optional: focus input on page load
+  window.addEventListener('load', () => {
+    input.focus();
+    // scroll to bottom so welcome message is visible
+    scrollToBottom();
+  });
+  
+  // preserve original keypress behavior: ENTER sends
+  // (browser native submit already handles)
+  // extra: disable empty submit with trim (already covered)
+</script>
+</body>
+</html>
